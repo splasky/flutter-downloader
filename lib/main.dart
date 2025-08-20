@@ -40,12 +40,14 @@ class MyApp extends StatelessWidget {
 }
 
 class ZipDownloaderScreen extends StatefulWidget {
+  const ZipDownloaderScreen({super.key});
+
   @override
   _ZipDownloaderScreenState createState() => _ZipDownloaderScreenState();
 }
 
 class _ZipDownloaderScreenState extends State<ZipDownloaderScreen> {
-  TextEditingController _userIdController = TextEditingController();
+  final TextEditingController _userIdController = TextEditingController();
   bool _isLoading = false;
 
   Future<void> _downloadZipFile() async {
@@ -53,17 +55,17 @@ class _ZipDownloaderScreenState extends State<ZipDownloaderScreen> {
       _isLoading = true;
     });
 
-    final userId = _userIdController.text.trim();
-    if (userId.isEmpty) {
+    final urlTxt = _userIdController.text.trim();
+    if (urlTxt.isEmpty) {
       setState(() {
         _isLoading = false;
       });
-      ScaffoldMessenger.of(context)
-          .showSnackBar(SnackBar(content: Text("User ID cannot be empty")));
+      ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(content: Text("Download url cannot be empty")));
       return;
     }
 
-    final url = Uri.parse("https://your-backend.com/download?userId=$userId");
+    final url = Uri.parse(urlTxt);
     try {
       final response = await http.get(url);
       if (response.statusCode == 200) {
@@ -98,7 +100,7 @@ class _ZipDownloaderScreenState extends State<ZipDownloaderScreen> {
           children: [
             TextField(
               controller: _userIdController,
-              decoration: InputDecoration(labelText: "Enter User ID"),
+              decoration: InputDecoration(labelText: "Enter download url"),
             ),
             SizedBox(height: 20),
             _isLoading
